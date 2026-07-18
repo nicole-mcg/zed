@@ -7,8 +7,8 @@ use language::Buffer;
 use project::{TaskSourceKind, WorktreeId};
 use remote::ConnectionState;
 use task::{
-    DebugScenario, ResolvedTask, SaveStrategy, SharedTaskContext, SpawnInTerminal, TaskContext,
-    TaskHook, TaskTemplate, TaskVariables, VariableName,
+    DebugScenario, PathVariableName, ResolvedTask, SaveStrategy, SharedTaskContext,
+    SpawnInTerminal, TaskContext, TaskHook, TaskTemplate, TaskVariables, VariableName,
 };
 use ui::Window;
 use util::TryFutureExt;
@@ -205,7 +205,7 @@ impl Workspace {
 
                 let mut task_variables = TaskVariables::default();
                 task_variables.insert(
-                    VariableName::WorktreeRoot,
+                    VariableName::Path(PathVariableName::WorktreeRoot),
                     worktree_abs_path.to_string_lossy().into_owned(),
                 );
 

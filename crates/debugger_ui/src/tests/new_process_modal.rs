@@ -7,8 +7,8 @@ use serde_json::json;
 use std::sync::Arc;
 use std::sync::atomic::{AtomicBool, Ordering};
 use task::{
-    DebugRequest, DebugScenario, LaunchRequest, SharedTaskContext, TaskContext, VariableName,
-    ZedDebugConfig,
+    DebugRequest, DebugScenario, LaunchRequest, PathVariableName, SharedTaskContext, TaskContext,
+    VariableName, ZedDebugConfig,
 };
 use text::Point;
 use util::path;
@@ -38,7 +38,7 @@ async fn test_debug_session_substitutes_variables_and_relativizes_paths(
     let cx = &mut VisualTestContext::from_window(*workspace, cx);
 
     let test_variables = vec![(
-        VariableName::WorktreeRoot,
+        VariableName::Path(PathVariableName::WorktreeRoot),
         path!("/test/worktree/path").to_string(),
     )]
     .into_iter()

@@ -146,12 +146,8 @@ impl ResolvedTask {
     }
 }
 
-/// Variables, available for use in [`TaskContext`] when a Zed's [`TaskTemplate`] gets resolved into a [`ResolvedTask`].
-/// Name of the variable must be a valid shell variable identifier, which generally means that it is
-/// a word  consisting only  of alphanumeric characters and underscores,
-/// and beginning with an alphabetic character or an  underscore.
 #[derive(Debug, Clone, PartialEq, Eq, Hash, Serialize)]
-pub enum VariableName {
+pub enum PathVariableName {
     /// An absolute path of the currently opened file.
     File,
     /// A path of the currently opened file (relative to worktree root).
@@ -166,6 +162,15 @@ pub enum VariableName {
     Stem,
     /// An absolute path of the currently opened worktree, that contains the file.
     WorktreeRoot,
+}
+
+/// Variables, available for use in [`TaskContext`] when a Zed's [`TaskTemplate`] gets resolved into a [`ResolvedTask`].
+/// Name of the variable must be a valid shell variable identifier, which generally means that it is
+/// a word  consisting only  of alphanumeric characters and underscores,
+/// and beginning with an alphabetic character or an  underscore.
+#[derive(Debug, Clone, PartialEq, Eq, Hash, Serialize)]
+pub enum VariableName {
+    Path(PathVariableName),
     /// A symbol text, that contains latest cursor/selection position.
     Symbol,
     /// A row with the latest cursor/selection position.
@@ -217,13 +222,13 @@ impl FromStr for VariableName {
     fn from_str(s: &str) -> Result<Self, Self::Err> {
         let without_prefix = s.strip_prefix(ZED_VARIABLE_NAME_PREFIX).ok_or(())?;
         let value = match without_prefix {
-            "FILE" => Self::File,
-            "FILENAME" => Self::Filename,
-            "RELATIVE_FILE" => Self::RelativeFile,
-            "RELATIVE_DIR" => Self::RelativeDir,
-            "DIRNAME" => Self::Dirname,
-            "STEM" => Self::Stem,
-            "WORKTREE_ROOT" => Self::WorktreeRoot,
+            "FILE" => Self::Path(PathVariableName::File),
+            "FILENAME" => Self::Path(PathVariableName::Filename),
+            "RELATIVE_FILE" => Self::Path(PathVariableName::RelativeFile),
+            "RELATIVE_DIR" => Self::Path(PathVariableName::RelativeDir),
+            "DIRNAME" => Self::Path(PathVariableName::Dirname),
+            "STEM" => Self::Path(PathVariableName::Stem),
+            "WORKTREE_ROOT" => Self::Path(PathVariableName::WorktreeRoot),
             "SYMBOL" => Self::Symbol,
             "RUNNABLE_SYMBOL" => Self::RunnableSymbol,
             "SELECTED_TEXT" => Self::SelectedText,
@@ -257,13 +262,21 @@ const ZED_CUSTOM_VARIABLE_NAME_PREFIX: &str = "CUSTOM_";
 impl std::fmt::Display for VariableName {
     fn fmt(&self, f: &mut std::fmt::Formatter) -> std::fmt::Result {
         match self {
-            Self::File => write!(f, "{ZED_VARIABLE_NAME_PREFIX}FILE"),
-            Self::Filename => write!(f, "{ZED_VARIABLE_NAME_PREFIX}FILENAME"),
-            Self::RelativeFile => write!(f, "{ZED_VARIABLE_NAME_PREFIX}RELATIVE_FILE"),
-            Self::RelativeDir => write!(f, "{ZED_VARIABLE_NAME_PREFIX}RELATIVE_DIR"),
-            Self::Dirname => write!(f, "{ZED_VARIABLE_NAME_PREFIX}DIRNAME"),
-            Self::Stem => write!(f, "{ZED_VARIABLE_NAME_PREFIX}STEM"),
-            Self::WorktreeRoot => write!(f, "{ZED_VARIABLE_NAME_PREFIX}WORKTREE_ROOT"),
+            Self::Path(PathVariableName::File) => write!(f, "{ZED_VARIABLE_NAME_PREFIX}FILE"),
+            Self::Path(PathVariableName::Filename) => {
+                write!(f, "{ZED_VARIABLE_NAME_PREFIX}FILENAME")
+            }
+            Self::Path(PathVariableName::RelativeFile) => {
+                write!(f, "{ZED_VARIABLE_NAME_PREFIX}RELATIVE_FILE")
+            }
+            Self::Path(PathVariableName::RelativeDir) => {
+                write!(f, "{ZED_VARIABLE_NAME_PREFIX}RELATIVE_DIR")
+            }
+            Self::Path(PathVariableName::Dirname) => write!(f, "{ZED_VARIABLE_NAME_PREFIX}DIRNAME"),
+            Self::Path(PathVariableName::Stem) => write!(f, "{ZED_VARIABLE_NAME_PREFIX}STEM"),
+            Self::Path(PathVariableName::WorktreeRoot) => {
+                write!(f, "{ZED_VARIABLE_NAME_PREFIX}WORKTREE_ROOT")
+            }
             Self::Symbol => write!(f, "{ZED_VARIABLE_NAME_PREFIX}SYMBOL"),
             Self::Row => write!(f, "{ZED_VARIABLE_NAME_PREFIX}ROW"),
             Self::Column => write!(f, "{ZED_VARIABLE_NAME_PREFIX}COLUMN"),

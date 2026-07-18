@@ -21,8 +21,8 @@ use lsp::{LanguageServerId, LanguageServerName};
 use paths::{debug_task_file_name, task_file_name};
 use settings::{InvalidSettingsError, parse_json_with_comments};
 use task::{
-    DebugScenario, ResolvedTask, SharedTaskContext, TaskContext, TaskHook, TaskId, TaskTemplate,
-    TaskTemplates, TaskVariables, VariableName,
+    DebugScenario, PathVariableName, ResolvedTask, SharedTaskContext, TaskContext, TaskHook,
+    TaskId, TaskTemplate, TaskTemplates, TaskVariables, VariableName,
 };
 use text::{BufferId, Point, ToPoint};
 use util::{NumericPrefixWithSuffix, ResultExt as _, post_inc, rel_path::RelPath};
@@ -1069,18 +1069,18 @@ impl ContextProvider for BasicContextProvider {
             let worktree = worktree.read(cx);
             let path_style = worktree.path_style();
             task_variables.insert(
-                VariableName::WorktreeRoot,
+                VariableName::Path(PathVariableName::WorktreeRoot),
                 worktree.abs_path().to_string_lossy().into_owned(),
             );
             if let Some(current_file) = current_file.as_ref() {
                 let relative_path = current_file.path();
                 task_variables.insert(
-                    VariableName::RelativeFile,
+                    VariableName::Path(PathVariableName::RelativeFile),
                     relative_path.display(path_style).to_string(),
                 );
                 if let Some(relative_dir) = relative_path.parent() {
                     task_variables.insert(
-                        VariableName::RelativeDir,
+                        VariableName::Path(PathVariableName::RelativeDir),
                         if relative_dir.is_empty() {
                             String::from(".")
                         } else {
@@ -1107,18 +1107,27 @@ impl ContextProvider for BasicContextProvider {
         if let Some(current_file) = current_file {
             let path = current_file.abs_path(cx);
             if let Some(filename) = path.file_name().and_then(|f| f.to_str()) {
-                task_variables.insert(VariableName::Filename, String::from(filename));
+                task_variables.insert(
+                    VariableName::Path(PathVariableName::Filename),
+                    String::from(filename),
+                );
             }
 
             if let Some(stem) = path.file_stem().and_then(|s| s.to_str()) {
-                task_variables.insert(VariableName::Stem, stem.into());
+                task_variables.insert(VariableName::Path(PathVariableName::Stem), stem.into());
             }
 
             if let Some(dirname) = path.parent().and_then(|s| s.to_str()) {
-                task_variables.insert(VariableName::Dirname, dirname.into());
+                task_variables.insert(
+                    VariableName::Path(PathVariableName::Dirname),
+                    dirname.into(),
+                );
             }
 
-            task_variables.insert(VariableName::File, path.to_string_lossy().into_owned());
+            task_variables.insert(
+                VariableName::Path(PathVariableName::File),
+                path.to_string_lossy().into_owned(),
+            );
         }
 
         if let Some(language) = buffer.language() {

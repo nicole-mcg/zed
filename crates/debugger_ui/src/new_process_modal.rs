@@ -21,7 +21,9 @@ use gpui::{
 use itertools::Itertools as _;
 use picker::{Picker, PickerDelegate, highlighted_match_with_paths::HighlightedMatch};
 use project::{DebugScenarioContext, Project, TaskContexts, TaskSourceKind, task_store::TaskStore};
-use task::{DebugScenario, RevealTarget, SharedTaskContext, VariableName, ZedDebugConfig};
+use task::{
+    DebugScenario, PathVariableName, RevealTarget, SharedTaskContext, VariableName, ZedDebugConfig,
+};
 use ui::{
     ContextMenu, DropdownMenu, IconWithIndicator, Indicator, KeyBinding, ListItem, ListItemSpacing,
     Switch, SwitchLabelPosition, ToggleButtonGroup, ToggleButtonSimple, ToggleState, Tooltip,
@@ -1089,12 +1091,12 @@ impl DebugDelegate {
             _ => context.clone().and_then(|ctx| {
                 ctx.task_context
                     .task_variables
-                    .get(&VariableName::RelativeFile)
+                    .get(&VariableName::Path(PathVariableName::RelativeFile))
                     .map(|f| format!("in {f}"))
                     .or_else(|| {
                         ctx.task_context
                             .task_variables
-                            .get(&VariableName::Dirname)
+                            .get(&VariableName::Path(PathVariableName::Dirname))
                             .map(|d| format!("in {d}/"))
                     })
             }),

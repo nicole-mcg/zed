@@ -516,7 +516,7 @@ mod tests {
         path::{Path, PathBuf},
     };
 
-    use crate::{TaskVariables, VariableName};
+    use crate::{PathVariableName, TaskVariables, VariableName};
 
     use super::*;
 
@@ -631,10 +631,16 @@ mod tests {
         let all_variables = [
             (VariableName::Row, "1234".to_string()),
             (VariableName::Column, "5678".to_string()),
-            (VariableName::File, "test_file".to_string()),
+            (
+                VariableName::Path(crate::PathVariableName::File),
+                "test_file".to_string(),
+            ),
             (VariableName::SelectedText, "test_selected_text".to_string()),
             (VariableName::Symbol, long_value.clone()),
-            (VariableName::WorktreeRoot, "/test_root/".to_string()),
+            (
+                VariableName::Path(PathVariableName::WorktreeRoot),
+                "/test_root/".to_string(),
+            ),
             (
                 custom_variable_1.clone(),
                 "test_custom_variable_1".to_string(),
@@ -653,7 +659,7 @@ mod tests {
             ),
             command: format!(
                 "echo {} {}",
-                VariableName::File.template_value(),
+                VariableName::Path(PathVariableName::File).template_value(),
                 VariableName::Symbol.template_value(),
             ),
             args: vec![
@@ -665,7 +671,7 @@ mod tests {
                 ("test_env_key".to_string(), "test_env_var".to_string()),
                 (
                     "env_key_1".to_string(),
-                    VariableName::WorktreeRoot.template_value(),
+                    VariableName::Path(PathVariableName::WorktreeRoot).template_value(),
                 ),
                 (
                     "env_key_2".to_string(),
@@ -916,7 +922,10 @@ mod tests {
         let all_variables = [
             (VariableName::Row, "1234".to_string()),
             (VariableName::Column, "5678".to_string()),
-            (VariableName::File, "test_file".to_string()),
+            (
+                VariableName::Path(PathVariableName::File),
+                "test_file".to_string(),
+            ),
             (VariableName::Symbol, "my symbol".to_string()),
         ];
 
@@ -924,7 +933,7 @@ mod tests {
             label: "my task".to_string(),
             command: format!(
                 "echo {} {}",
-                VariableName::File.template_value(),
+                VariableName::Path(PathVariableName::File).template_value(),
                 VariableName::Symbol.template_value(),
             ),
             args: vec![],
@@ -986,7 +995,7 @@ mod tests {
             label: "test with defaults".to_string(),
             command: format!(
                 "echo ${{{}}}",
-                VariableName::File.to_string() + ":fallback.txt"
+                VariableName::Path(PathVariableName::File).to_string() + ":fallback.txt"
             ),
             args: vec![
                 "${ZED_MISSING_VAR:default_value}".to_string(),
@@ -999,7 +1008,10 @@ mod tests {
         let context_with_file = TaskContext {
             cwd: None,
             task_variables: TaskVariables::from_iter(vec![
-                (VariableName::File, "actual_file.rs".to_string()),
+                (
+                    VariableName::Path(PathVariableName::File),
+                    "actual_file.rs".to_string(),
+                ),
                 (VariableName::Row, "123".to_string()),
             ]),
             project_env: HashMap::default(),

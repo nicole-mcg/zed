@@ -7,7 +7,7 @@ use node_runtime::{NodeRuntime, VersionStrategy};
 use project::ContextProviderWithTasks;
 use semver::Version;
 use std::{future::Future, path::PathBuf, sync::Arc, vec};
-use task::{TaskTemplate, TaskTemplates, VariableName};
+use task::{PathVariableName, TaskTemplate, TaskTemplates, VariableName};
 use util::{ResultExt, maybe};
 
 pub(super) fn bash_task_context() -> ContextProviderWithTasks {
@@ -18,8 +18,11 @@ pub(super) fn bash_task_context() -> ContextProviderWithTasks {
             ..TaskTemplate::default()
         },
         TaskTemplate {
-            label: format!("run '{}'", VariableName::File.template_value()),
-            command: VariableName::File.template_value(),
+            label: format!(
+                "run '{}'",
+                VariableName::Path(PathVariableName::File).template_value()
+            ),
+            command: VariableName::Path(PathVariableName::File).template_value(),
             tags: vec!["bash-script".to_owned()],
             ..TaskTemplate::default()
         },

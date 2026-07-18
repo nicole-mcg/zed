@@ -22,7 +22,7 @@ use std::{
     path::{Path, PathBuf},
     sync::{Arc, LazyLock},
 };
-use task::{TaskTemplate, TaskTemplates, VariableName};
+use task::{PathVariableName, TaskTemplate, TaskTemplates, VariableName};
 use util::rel_path::RelPath;
 use util::{ResultExt, maybe};
 
@@ -77,7 +77,7 @@ impl PackageJsonData {
                     "--".to_owned(),
                     "jest".to_owned(),
                     "--runInBand".to_owned(),
-                    VariableName::File.template_value(),
+                    VariableName::Path(PathVariableName::File).template_value(),
                 ],
                 cwd: Some(TYPESCRIPT_JEST_PACKAGE_PATH_VARIABLE.template_value()),
                 ..TaskTemplate::default()
@@ -95,7 +95,7 @@ impl PackageJsonData {
                         "\"{}\"",
                         TYPESCRIPT_JEST_TEST_NAME_VARIABLE.template_value()
                     ),
-                    VariableName::File.template_value(),
+                    VariableName::Path(PathVariableName::File).template_value(),
                 ],
                 tags: vec![
                     "ts-test".to_owned(),
@@ -117,7 +117,7 @@ impl PackageJsonData {
                     "vitest".to_owned(),
                     "run".to_owned(),
                     "--no-file-parallelism".to_owned(),
-                    VariableName::File.template_value(),
+                    VariableName::Path(PathVariableName::File).template_value(),
                 ],
                 cwd: Some(TYPESCRIPT_VITEST_PACKAGE_PATH_VARIABLE.template_value()),
                 ..TaskTemplate::default()
@@ -140,7 +140,7 @@ impl PackageJsonData {
                         "\"{}\"",
                         TYPESCRIPT_VITEST_TEST_NAME_VARIABLE.template_value()
                     ),
-                    VariableName::File.template_value(),
+                    VariableName::Path(PathVariableName::File).template_value(),
                 ],
                 tags: vec![
                     "ts-test".to_owned(),
@@ -160,7 +160,7 @@ impl PackageJsonData {
                     "exec".to_owned(),
                     "--".to_owned(),
                     "mocha".to_owned(),
-                    VariableName::File.template_value(),
+                    VariableName::Path(PathVariableName::File).template_value(),
                 ],
                 cwd: Some(TYPESCRIPT_MOCHA_PACKAGE_PATH_VARIABLE.template_value()),
                 ..TaskTemplate::default()
@@ -178,7 +178,7 @@ impl PackageJsonData {
                     "mocha".to_owned(),
                     "--grep".to_owned(),
                     format!("\"{}\"", VariableName::Symbol.template_value()),
-                    VariableName::File.template_value(),
+                    VariableName::Path(PathVariableName::File).template_value(),
                 ],
                 tags: vec![
                     "ts-test".to_owned(),
@@ -198,7 +198,7 @@ impl PackageJsonData {
                     "exec".to_owned(),
                     "--".to_owned(),
                     "jasmine".to_owned(),
-                    VariableName::File.template_value(),
+                    VariableName::Path(PathVariableName::File).template_value(),
                 ],
                 cwd: Some(TYPESCRIPT_JASMINE_PACKAGE_PATH_VARIABLE.template_value()),
                 ..TaskTemplate::default()
@@ -215,7 +215,7 @@ impl PackageJsonData {
                     "--".to_owned(),
                     "jasmine".to_owned(),
                     format!("--filter={}", VariableName::Symbol.template_value()),
-                    VariableName::File.template_value(),
+                    VariableName::Path(PathVariableName::File).template_value(),
                 ],
                 tags: vec![
                     "ts-test".to_owned(),
@@ -231,7 +231,10 @@ impl PackageJsonData {
             task_templates.0.push(TaskTemplate {
                 label: format!("{} file test", "bun test".to_owned()),
                 command: "bun".to_owned(),
-                args: vec!["test".to_owned(), VariableName::File.template_value()],
+                args: vec![
+                    "test".to_owned(),
+                    VariableName::Path(PathVariableName::File).template_value(),
+                ],
                 cwd: Some(TYPESCRIPT_BUN_PACKAGE_PATH_VARIABLE.template_value()),
                 ..TaskTemplate::default()
             });
@@ -242,7 +245,7 @@ impl PackageJsonData {
                     "test".to_owned(),
                     "--test-name-pattern".to_owned(),
                     format!("\"{}\"", TYPESCRIPT_BUN_TEST_NAME_VARIABLE.template_value()),
-                    VariableName::File.template_value(),
+                    VariableName::Path(PathVariableName::File).template_value(),
                 ],
                 tags: vec![
                     "ts-test".to_owned(),
@@ -258,7 +261,10 @@ impl PackageJsonData {
             task_templates.0.push(TaskTemplate {
                 label: format!("{} file test", "node test".to_owned()),
                 command: "node".to_owned(),
-                args: vec!["--test".to_owned(), VariableName::File.template_value()],
+                args: vec![
+                    "--test".to_owned(),
+                    VariableName::Path(PathVariableName::File).template_value(),
+                ],
                 tags: vec![
                     "ts-test".to_owned(),
                     "js-test".to_owned(),
@@ -274,7 +280,7 @@ impl PackageJsonData {
                     "--test".to_owned(),
                     "--test-name-pattern".to_owned(),
                     format!("\"{}\"", VariableName::Symbol.template_value()),
-                    VariableName::File.template_value(),
+                    VariableName::Path(PathVariableName::File).template_value(),
                 ],
                 tags: vec![
                     "ts-test".to_owned(),
