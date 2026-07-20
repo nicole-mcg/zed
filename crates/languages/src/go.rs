@@ -29,7 +29,7 @@ use std::{
         atomic::{AtomicBool, Ordering::SeqCst},
     },
 };
-use task::{TaskTemplate, TaskTemplates, TaskVariables, VariableName};
+use task::{PathVariableName, TaskTemplate, TaskTemplates, TaskVariables, VariableName};
 use util::{ResultExt, fs::remove_matching, maybe, merge_json_value_into};
 
 pub(crate) fn semantic_token_rules() -> SemanticTokenRules {
@@ -667,7 +667,7 @@ impl ContextProvider for GoContextProvider {
                 // absolute path, because it's more readable in the modal, but
                 // the absolute path also works.
                 let package_name = variables
-                    .get(&VariableName::WorktreeRoot)
+                    .get(&VariableName::Path(PathVariableName::WorktreeRoot))
                     .and_then(|worktree_abs_path| buffer_dir.strip_prefix(worktree_abs_path).ok())
                     .map(|relative_pkg_dir| {
                         if relative_pkg_dir.as_os_str().is_empty() {
@@ -943,7 +943,7 @@ mod tests {
     use super::*;
     use crate::language;
     use gpui::{AppContext, Hsla, TestAppContext};
-    use task::TaskContext;
+    use task::{PathVariableName, TaskContext};
     use theme::SyntaxTheme;
     use unindent::Unindent as _;
 
@@ -1241,7 +1241,10 @@ mod tests {
                 ),
                 (GO_SUITE_NAME_TASK_VARIABLE, "Suite".to_string()),
                 (GO_PACKAGE_TASK_VARIABLE, ".".to_string()),
-                (VariableName::Dirname, "/tmp".to_string()),
+                (
+                    VariableName::Path(PathVariableName::Dirname),
+                    "/tmp".to_string(),
+                ),
             ]),
             project_env: HashMap::default(),
         };

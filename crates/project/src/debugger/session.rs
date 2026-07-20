@@ -2579,8 +2579,14 @@ impl Session {
             .scopes
             .iter()
             .filter(|scope| {
-                (scope.name.to_lowercase().contains("local") && locals)
-                    || (scope.name.to_lowercase().contains("global") && globals)
+                // Adapters name scopes inconsistently (js-debug uses "Block", "Closure",
+                // "Script", "Module", …), so treat any non-global scope as a local candidate
+                // rather than matching the literal name "local".
+                if scope.name.to_lowercase().contains("global") {
+                    globals
+                } else {
+                    locals
+                }
             })
             .filter_map(|scope| state.variables.get(&scope.variables_reference))
             .flatten()

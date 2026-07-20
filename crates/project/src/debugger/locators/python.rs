@@ -5,7 +5,7 @@ use async_trait::async_trait;
 use dap::{DapLocator, DebugRequest, adapters::DebugAdapterName};
 use gpui::{BackgroundExecutor, SharedString};
 
-use task::{DebugScenario, SpawnInTerminal, TaskTemplate, VariableName};
+use task::{DebugScenario, PathVariableName, SpawnInTerminal, TaskTemplate, VariableName};
 
 pub struct PythonLocator;
 
@@ -51,7 +51,8 @@ impl DapLocator for PythonLocator {
         let program_position = mod_name
             .is_none()
             .then(|| {
-                let zed_file = VariableName::File.template_value_with_whitespace();
+                let zed_file =
+                    VariableName::Path(PathVariableName::File).template_value_with_whitespace();
                 build_config.args.iter().position(|arg| *arg == zed_file)
             })
             .flatten();

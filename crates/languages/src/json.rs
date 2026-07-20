@@ -29,7 +29,7 @@ use std::{
     str::FromStr,
     sync::Arc,
 };
-use task::{TaskTemplate, TaskTemplates, VariableName};
+use task::{PathVariableName, TaskTemplate, TaskTemplates, VariableName};
 use util::{
     ResultExt, archive::extract_zip, fs::remove_matching, maybe, merge_json_value_into,
     paths::PathStyle, rel_path::RelPath,
@@ -84,7 +84,7 @@ impl ContextProvider for JsonTaskProvider {
                         label: format!("run {key}"),
                         command: command.clone(),
                         args: vec!["run".into(), key],
-                        cwd: Some(VariableName::Dirname.template_value()),
+                        cwd: Some(VariableName::Path(PathVariableName::Dirname).template_value()),
                         ..TaskTemplate::default()
                     })
                     .chain([TaskTemplate {
@@ -94,7 +94,7 @@ impl ContextProvider for JsonTaskProvider {
                             "run".into(),
                             VariableName::Custom("script".into()).template_value(),
                         ],
-                        cwd: Some(VariableName::Dirname.template_value()),
+                        cwd: Some(VariableName::Path(PathVariableName::Dirname).template_value()),
                         tags: vec!["package-script".into()],
                         ..TaskTemplate::default()
                     }])

@@ -4,7 +4,9 @@ use collections::HashMap;
 use editor::Editor;
 use gpui::{App, AppContext as _, Context, Entity, Task, TaskExt, Window};
 use project::{Location, TaskContexts, TaskSourceKind, Worktree};
-use task::{RevealTarget, TaskContext, TaskId, TaskTemplate, TaskVariables, VariableName};
+use task::{
+    PathVariableName, RevealTarget, TaskContext, TaskId, TaskTemplate, TaskVariables, VariableName,
+};
 use workspace::Workspace;
 
 mod modal;
@@ -378,7 +380,7 @@ fn is_visible_directory(worktree: &Entity<Worktree>, cx: &App) -> bool {
 fn worktree_context(worktree_abs_path: &Path) -> TaskContext {
     let mut task_variables = TaskVariables::default();
     task_variables.insert(
-        VariableName::WorktreeRoot,
+        VariableName::Path(PathVariableName::WorktreeRoot),
         worktree_abs_path.to_string_lossy().into_owned(),
     );
     TaskContext {
@@ -397,7 +399,7 @@ mod tests {
     use language::{Language, LanguageConfig};
     use project::{BasicContextProvider, FakeFs, Project, task_store::TaskStore};
     use serde_json::json;
-    use task::{TaskContext, TaskVariables, VariableName};
+    use task::{PathVariableName, TaskContext, TaskVariables, VariableName};
     use ui::VisualContext;
     use util::{path, rel_path::rel_path};
     use workspace::{AppState, MultiWorkspace};
@@ -533,13 +535,31 @@ mod tests {
             &TaskContext {
                 cwd: Some(path!("/dir").into()),
                 task_variables: TaskVariables::from_iter([
-                    (VariableName::File, path!("/dir/rust/b.rs").into()),
-                    (VariableName::Filename, "b.rs".into()),
-                    (VariableName::RelativeFile, path!("rust/b.rs").into()),
-                    (VariableName::RelativeDir, "rust".into()),
-                    (VariableName::Dirname, path!("/dir/rust").into()),
-                    (VariableName::Stem, "b".into()),
-                    (VariableName::WorktreeRoot, path!("/dir").into()),
+                    (
+                        VariableName::Path(PathVariableName::File),
+                        path!("/dir/rust/b.rs").into()
+                    ),
+                    (
+                        VariableName::Path(PathVariableName::Filename),
+                        "b.rs".into()
+                    ),
+                    (
+                        VariableName::Path(PathVariableName::RelativeFile),
+                        path!("rust/b.rs").into()
+                    ),
+                    (
+                        VariableName::Path(PathVariableName::RelativeDir),
+                        "rust".into()
+                    ),
+                    (
+                        VariableName::Path(PathVariableName::Dirname),
+                        path!("/dir/rust").into()
+                    ),
+                    (VariableName::Path(PathVariableName::Stem), "b".into()),
+                    (
+                        VariableName::Path(PathVariableName::WorktreeRoot),
+                        path!("/dir").into()
+                    ),
                     (VariableName::Row, "1".into()),
                     (VariableName::Column, "1".into()),
                     (VariableName::Language, "Rust".into()),
@@ -566,13 +586,31 @@ mod tests {
             &TaskContext {
                 cwd: Some(path!("/dir").into()),
                 task_variables: TaskVariables::from_iter([
-                    (VariableName::File, path!("/dir/rust/b.rs").into()),
-                    (VariableName::Filename, "b.rs".into()),
-                    (VariableName::RelativeFile, path!("rust/b.rs").into()),
-                    (VariableName::RelativeDir, "rust".into()),
-                    (VariableName::Dirname, path!("/dir/rust").into()),
-                    (VariableName::Stem, "b".into()),
-                    (VariableName::WorktreeRoot, path!("/dir").into()),
+                    (
+                        VariableName::Path(PathVariableName::File),
+                        path!("/dir/rust/b.rs").into()
+                    ),
+                    (
+                        VariableName::Path(PathVariableName::Filename),
+                        "b.rs".into()
+                    ),
+                    (
+                        VariableName::Path(PathVariableName::RelativeFile),
+                        path!("rust/b.rs").into()
+                    ),
+                    (
+                        VariableName::Path(PathVariableName::RelativeDir),
+                        "rust".into()
+                    ),
+                    (
+                        VariableName::Path(PathVariableName::Dirname),
+                        path!("/dir/rust").into()
+                    ),
+                    (VariableName::Path(PathVariableName::Stem), "b".into()),
+                    (
+                        VariableName::Path(PathVariableName::WorktreeRoot),
+                        path!("/dir").into()
+                    ),
                     (VariableName::Row, "1".into()),
                     (VariableName::Column, "15".into()),
                     (VariableName::SelectedText, "is_i".into()),
@@ -596,13 +634,31 @@ mod tests {
             &TaskContext {
                 cwd: Some(path!("/dir").into()),
                 task_variables: TaskVariables::from_iter([
-                    (VariableName::File, path!("/dir/a.ts").into()),
-                    (VariableName::Filename, "a.ts".into()),
-                    (VariableName::RelativeFile, "a.ts".into()),
-                    (VariableName::RelativeDir, ".".into()),
-                    (VariableName::Dirname, path!("/dir").into()),
-                    (VariableName::Stem, "a".into()),
-                    (VariableName::WorktreeRoot, path!("/dir").into()),
+                    (
+                        VariableName::Path(PathVariableName::File),
+                        path!("/dir/a.ts").into()
+                    ),
+                    (
+                        VariableName::Path(PathVariableName::Filename),
+                        "a.ts".into()
+                    ),
+                    (
+                        VariableName::Path(PathVariableName::RelativeFile),
+                        "a.ts".into()
+                    ),
+                    (
+                        VariableName::Path(PathVariableName::RelativeDir),
+                        ".".into()
+                    ),
+                    (
+                        VariableName::Path(PathVariableName::Dirname),
+                        path!("/dir").into()
+                    ),
+                    (VariableName::Path(PathVariableName::Stem), "a".into()),
+                    (
+                        VariableName::Path(PathVariableName::WorktreeRoot),
+                        path!("/dir").into()
+                    ),
                     (VariableName::Row, "1".into()),
                     (VariableName::Column, "1".into()),
                     (VariableName::Symbol, "this_is_a_test".into()),

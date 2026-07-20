@@ -49,7 +49,7 @@ use std::{
     path::{Path, PathBuf},
     sync::Arc,
 };
-use task::{ShellKind, TaskTemplate, TaskTemplates, VariableName};
+use task::{PathVariableName, ShellKind, TaskTemplate, TaskTemplates, VariableName};
 use util::{ResultExt, maybe};
 
 pub(crate) fn semantic_token_rules() -> SemanticTokenRules {
@@ -930,26 +930,34 @@ impl ContextProvider for PythonContextProvider {
                     "-c".to_owned(),
                     VariableName::SelectedText.template_value_with_whitespace(),
                 ],
-                cwd: Some(VariableName::WorktreeRoot.template_value()),
+                cwd: Some(VariableName::Path(PathVariableName::WorktreeRoot).template_value()),
                 ..TaskTemplate::default()
             },
             // Execute an entire file
             TaskTemplate {
-                label: format!("run '{}'", VariableName::File.template_value()),
+                label: format!(
+                    "run '{}'",
+                    VariableName::Path(PathVariableName::File).template_value()
+                ),
                 command: PYTHON_ACTIVE_TOOLCHAIN_PATH.template_value(),
-                args: vec![VariableName::File.template_value_with_whitespace()],
-                cwd: Some(VariableName::WorktreeRoot.template_value()),
+                args: vec![
+                    VariableName::Path(PathVariableName::File).template_value_with_whitespace(),
+                ],
+                cwd: Some(VariableName::Path(PathVariableName::WorktreeRoot).template_value()),
                 ..TaskTemplate::default()
             },
             // Execute a file as module
             TaskTemplate {
-                label: format!("run module '{}'", VariableName::File.template_value()),
+                label: format!(
+                    "run module '{}'",
+                    VariableName::Path(PathVariableName::File).template_value()
+                ),
                 command: PYTHON_ACTIVE_TOOLCHAIN_PATH.template_value(),
                 args: vec![
                     "-m".to_owned(),
                     PYTHON_MODULE_NAME_TASK_VARIABLE.template_value(),
                 ],
-                cwd: Some(VariableName::WorktreeRoot.template_value()),
+                cwd: Some(VariableName::Path(PathVariableName::WorktreeRoot).template_value()),
                 tags: vec!["python-module-main-method".to_owned()],
                 ..TaskTemplate::default()
             },
@@ -960,14 +968,20 @@ impl ContextProvider for PythonContextProvider {
                 [
                     // Run tests for an entire file
                     TaskTemplate {
-                        label: format!("unittest '{}'", VariableName::File.template_value()),
+                        label: format!(
+                            "unittest '{}'",
+                            VariableName::Path(PathVariableName::File).template_value()
+                        ),
                         command: PYTHON_ACTIVE_TOOLCHAIN_PATH.template_value(),
                         args: vec![
                             "-m".to_owned(),
                             "unittest".to_owned(),
-                            VariableName::File.template_value_with_whitespace(),
+                            VariableName::Path(PathVariableName::File)
+                                .template_value_with_whitespace(),
                         ],
-                        cwd: Some(VariableName::WorktreeRoot.template_value()),
+                        cwd: Some(
+                            VariableName::Path(PathVariableName::WorktreeRoot).template_value(),
+                        ),
                         ..TaskTemplate::default()
                     },
                     // Run test(s) for a specific target within a file
@@ -983,7 +997,9 @@ impl ContextProvider for PythonContextProvider {
                             "python-unittest-class".to_owned(),
                             "python-unittest-method".to_owned(),
                         ],
-                        cwd: Some(VariableName::WorktreeRoot.template_value()),
+                        cwd: Some(
+                            VariableName::Path(PathVariableName::WorktreeRoot).template_value(),
+                        ),
                         ..TaskTemplate::default()
                     },
                 ]
@@ -992,14 +1008,20 @@ impl ContextProvider for PythonContextProvider {
                 [
                     // Run tests for an entire file
                     TaskTemplate {
-                        label: format!("pytest '{}'", VariableName::File.template_value()),
+                        label: format!(
+                            "pytest '{}'",
+                            VariableName::Path(PathVariableName::File).template_value()
+                        ),
                         command: PYTHON_ACTIVE_TOOLCHAIN_PATH.template_value(),
                         args: vec![
                             "-m".to_owned(),
                             "pytest".to_owned(),
-                            VariableName::File.template_value_with_whitespace(),
+                            VariableName::Path(PathVariableName::File)
+                                .template_value_with_whitespace(),
                         ],
-                        cwd: Some(VariableName::WorktreeRoot.template_value()),
+                        cwd: Some(
+                            VariableName::Path(PathVariableName::WorktreeRoot).template_value(),
+                        ),
                         ..TaskTemplate::default()
                     },
                     // Run test(s) for a specific target within a file
@@ -1011,7 +1033,9 @@ impl ContextProvider for PythonContextProvider {
                             "pytest".to_owned(),
                             PYTHON_TEST_TARGET_TASK_VARIABLE.template_value_with_whitespace(),
                         ],
-                        cwd: Some(VariableName::WorktreeRoot.template_value()),
+                        cwd: Some(
+                            VariableName::Path(PathVariableName::WorktreeRoot).template_value(),
+                        ),
                         tags: vec![
                             "python-pytest-class".to_owned(),
                             "python-pytest-method".to_owned(),
@@ -1043,8 +1067,9 @@ impl PythonContextProvider {
         &self,
         variables: &task::TaskVariables,
     ) -> Option<(VariableName, String)> {
-        let python_module_name =
-            python_module_name_from_relative_path(variables.get(&VariableName::RelativeFile)?)?;
+        let python_module_name = python_module_name_from_relative_path(
+            variables.get(&VariableName::Path(PathVariableName::RelativeFile))?,
+        )?;
 
         let unittest_class_name =
             variables.get(&VariableName::Custom(Cow::Borrowed("_unittest_class_name")));
@@ -1073,7 +1098,7 @@ impl PythonContextProvider {
         &self,
         variables: &task::TaskVariables,
     ) -> Option<(VariableName, String)> {
-        let file_path = variables.get(&VariableName::RelativeFile)?;
+        let file_path = variables.get(&VariableName::Path(PathVariableName::RelativeFile))?;
 
         let pytest_class_name =
             variables.get(&VariableName::Custom(Cow::Borrowed("_pytest_class_name")));
@@ -1102,7 +1127,7 @@ impl PythonContextProvider {
         variables: &task::TaskVariables,
     ) -> Result<(VariableName, String)> {
         let python_module_name = variables
-            .get(&VariableName::RelativeFile)
+            .get(&VariableName::Path(PathVariableName::RelativeFile))
             .and_then(|module| python_module_name_from_relative_path(module))
             .unwrap_or_default();
 

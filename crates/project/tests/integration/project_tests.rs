@@ -1299,9 +1299,10 @@ async fn test_fallback_to_single_worktree_tasks(cx: &mut gpui::TestAppContext) {
                     active_item_context: Some((Some(worktree_id), None, TaskContext::default())),
                     active_worktree_context: Some((worktree_id, {
                         let mut worktree_context = TaskContext::default();
-                        worktree_context
-                            .task_variables
-                            .insert(task::VariableName::WorktreeRoot, "/dir".to_string());
+                        worktree_context.task_variables.insert(
+                            task::VariableName::Path(task::PathVariableName::WorktreeRoot),
+                            "/dir".to_string(),
+                        );
                         worktree_context
                     })),
                     other_worktree_contexts: Vec::new(),

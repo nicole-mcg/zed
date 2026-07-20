@@ -3,7 +3,8 @@ use serde::Deserialize;
 use util::ResultExt as _;
 
 use crate::{
-    DebugScenario, DebugTaskFile, EnvVariableReplacer, TcpArgumentsTemplate, VariableName,
+    DebugScenario, DebugTaskFile, EnvVariableReplacer, PathVariableName, TcpArgumentsTemplate,
+    VariableName,
 };
 
 // TODO support preLaunchTask linkage with other tasks
@@ -61,13 +62,16 @@ impl TryFrom<VsCodeDebugTaskFile> for DebugTaskFile {
         let replacer = EnvVariableReplacer::new(HashMap::from_iter([
             (
                 "workspaceFolder".to_owned(),
-                VariableName::WorktreeRoot.to_string(),
+                VariableName::Path(PathVariableName::WorktreeRoot).to_string(),
             ),
             (
                 "relativeFile".to_owned(),
-                VariableName::RelativeFile.to_string(),
+                VariableName::Path(PathVariableName::RelativeFile).to_string(),
             ),
-            ("file".to_owned(), VariableName::File.to_string()),
+            (
+                "file".to_owned(),
+                VariableName::Path(PathVariableName::File).to_string(),
+            ),
         ]))
         .with_commands([(
             "pickMyProcess".to_owned(),

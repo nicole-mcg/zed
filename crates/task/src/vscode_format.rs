@@ -3,7 +3,7 @@ use collections::HashMap;
 use serde::Deserialize;
 use util::ResultExt;
 
-use crate::{EnvVariableReplacer, TaskTemplate, TaskTemplates, VariableName};
+use crate::{EnvVariableReplacer, PathVariableName, TaskTemplate, TaskTemplates, VariableName};
 
 #[derive(Clone, Debug, Deserialize, PartialEq)]
 #[serde(rename_all = "camelCase")]
@@ -140,9 +140,12 @@ impl TryFrom<VsCodeTaskFile> for TaskTemplates {
         let replacer = EnvVariableReplacer::new(HashMap::from_iter([
             (
                 "workspaceFolder".to_owned(),
-                VariableName::WorktreeRoot.to_string(),
+                VariableName::Path(PathVariableName::WorktreeRoot).to_string(),
             ),
-            ("file".to_owned(), VariableName::File.to_string()),
+            (
+                "file".to_owned(),
+                VariableName::Path(PathVariableName::File).to_string(),
+            ),
             ("lineNumber".to_owned(), VariableName::Row.to_string()),
             (
                 "selectedText".to_owned(),
